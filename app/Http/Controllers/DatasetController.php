@@ -245,4 +245,125 @@ class DatasetController extends Controller
 
         return response()->json(['message' => 'Riwayat berhasil dihapus.']);
     }
+
+    /**
+     * Menambahkan transaksi baru (Input Manual, Hasil Scan Screenshot/PDF, atau File Excel/CSV tambahan)
+     * ke dalam dataset riwayat yang sudah tersimpan tanpa menimpa data lama.
+     */
+    public function appendTransactions(Request $request, int $id, FinancialReportAndForecastService $service)
+    {
+        $record = FinancialDataset::where('user_id', $request->user()->id)->findOrFail($id);
+
+        $validated = $request->validate([
+            'rows' => 'required|array|min:1',
+            'mapping' => 'nullable|array',
+            'deduplicate' => 'nullable|boolean',
+            'remove_outliers' => 'nullable|boolean',
+            'source_label' => 'nullable|string|max:120',
+            'opening_balance' => 'nullable|numeric',
+            'month_openings' => 'nullable|array',
+            'month_openings.*' => 'numeric',
+        ]);
+
+        $deduplicate = (bool) ($validated['deduplicate'] ?? true);
+        $removeOutliers = (bool) ($validated['remove_outliers'] ?? false);
+        $existingRows = is_array($record->cleaned_rows_json) ? $record->cleaned_rows_json : [];
+        $prevStats = is_array($record->cleaning_stats) ? $record->cleaning_stats : [];
+        $openingBalance = (float) ($prevStats['opening_balance'] ?? 0.0);
+
+        // Saat data yang digabung lebih lama dari isi laporan (mis. PDF mutasi bulan sebelumnya),
+        // klien mengirim saldo awal periode paling awal agar saldo berjalan tiap bulan tetap benar.
+        if (isset($validated['opening_balance'])) {
+            $openingBalance = (float) $validated['opening_balance'];
+        }
+
+        // Tanpa mapping dari klien (mis. file Excel/CSV tambahan atau input manual), pakai pemetaan kolom
+        // yang tersimpan di laporan ini (termasuk arti Debit/Kredit & kolom Proyek). Kolom yang tidak
+        // ada di file baru dilengkapi deteksi otomatis.
+        $appendMapping = $validated['mapping'] ?? null;
+        if (empty($appendMapping) && is_array($record->column_mapping) && !empty($record->column_mapping)) {
+            $firstRow = reset($validated['rows']);
+            if (is_array($firstRow)) {
+                $keys = array_map('strval', array_keys($firstRow));
+                $stored = $record->column_mapping;
+                $auto = $service->autoDetectMapping($keys);
+                $merged = ['debit_meaning' => $stored['debit_meaning'] ?? 'expense'];
+                foreach (['date', 'description', 'category', 'type', 'amount', 'channel'] as $field) {
+                    $col = (string) ($stored[$field] ?? '');
+                    $merged[$field] = ($col !== '' && in_array($col, $keys, true)) ? $col : ($auto[$field] ?? '');
+                }
+                if ($merged['date'] !== '') {
+                    $appendMapping = $merged;
+                }
+            }
+        }
+
+        // Saldo awal per bulan yang sudah tersimpan + yang dikirim klien (mis. "SALDO AWAL" di PDF mutasi bank).
+        $monthOpenings = array_merge(
+            is_array($prevStats['month_openings'] ?? null) ? $prevStats['month_openings'] : [],
+            is_array($validated['month_openings'] ?? null) ? $validated['month_openings'] : []
+        );
+
+        $rebuilt = $service->appendAndRebuildDataset(
+            existingCleanedRows: $existingRows,
+            newRawRows: $validated['rows'],
+            mapping: $appendMapping,
+            deduplicate: $deduplicate,
+            removeOutliers: $removeOutliers,
+            openingBalance: $openingBalance,
+            monthOpenings: $monthOpenings
+        );
+
+        if ($rebuilt['added_count'] === 0 && empty($existingRows)) {
+            return response()->json([
+                'message' => 'Tidak ada transaksi baru yang valid untuk ditambahkan. Periksa nominal dan tanggal transaksi.',
+            ], 422);
+        }
+
+        $mergedSheets = array_values(array_unique(array_merge(
+            is_array($record->sheets_detected) ? $record->sheets_detected : [],
+            $rebuilt['sheets_detected'] ?? []
+        )));
+
+        $updatedStats = [
+            'raw_count' => ((int) ($prevStats['raw_count'] ?? count($existingRows))) + count($validated['rows']),
+            'valid_count' => $rebuilt['cleaning_stats']['valid_count'],
+            'removed_empty' => ((int) ($prevStats['removed_empty'] ?? 0)) + ($rebuilt['cleaning_stats']['removed_empty'] ?? 0),
+            'removed_duplicates' => ((int) ($prevStats['removed_duplicates'] ?? 0)) + ($rebuilt['skipped_duplicates'] ?? 0),
+            'removed_outliers' => $rebuilt['cleaning_stats']['removed_outliers'] ?? 0,
+            'opening_balance' => $rebuilt['cleaning_stats']['opening_balance'] ?? $openingBalance,
+            'month_openings' => $rebuilt['cleaning_stats']['month_openings'] ?? $monthOpenings,
+        ];
+
+        $record->update([
+            'sheets_detected' => $mergedSheets,
+            'cleaning_stats' => $updatedStats,
+            'available_months' => $rebuilt['available_months'],
+            'cleaned_rows_json' => $rebuilt['cleaned_rows'],
+            'report_by_period_json' => $rebuilt['report_by_period'],
+            'forecast_by_period_json' => $rebuilt['forecast_by_period'],
+        ]);
+
+        return response()->json([
+            'message' => $rebuilt['added_count'] > 0
+                ? "Berhasil menambahkan {$rebuilt['added_count']} transaksi baru ke laporan."
+                : 'Semua transaksi pada unggahan tambahan sudah ada di laporan (duplikat dilewati).',
+            'added_count' => $rebuilt['added_count'],
+            'skipped_duplicates' => $rebuilt['skipped_duplicates'],
+            'dataset' => [
+                'id' => $record->id,
+                'title' => $record->title,
+                'original_filename' => $record->original_filename,
+                'base_currency' => $record->base_currency,
+                'sheets_detected' => $mergedSheets,
+                'cleaning_stats' => $updatedStats,
+                'available_months' => $rebuilt['available_months'],
+                'cleaned_rows' => $rebuilt['cleaned_rows'],
+                'report_by_period' => $rebuilt['report_by_period'],
+                'forecast_by_period' => $rebuilt['forecast_by_period'],
+                'created_at' => $record->created_at?->toIso8601String(),
+            ],
+        ]);
+    }
+
 }

@@ -11,28 +11,52 @@
 @endphp
 
 <!-- Top Navigation Bar -->
-<header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
+<header class="bg-white/95 backdrop-blur-xs border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <button type="button" onclick="goToStep(1)" class="flex items-center gap-3 text-left group">
+            <div class="w-9 h-9 rounded-xl bg-slate-900 group-hover:bg-slate-800 text-white flex items-center justify-center font-bold text-sm transition shadow-xs">
                 PF
             </div>
             <div>
-                <span class="font-bold text-slate-900 text-base tracking-tight">Personal Finance Intelligence System</span>
-                <span class="hidden md:inline-block ml-2 text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">
+                <div class="font-bold text-slate-900 text-sm sm:text-base tracking-tight leading-tight">Personal Finance Intelligence</div>
+                <div class="hidden xl:block text-[11px] text-slate-500 font-medium">
                     Prediction • Optimization • Adaptability
-                </span>
+                </div>
             </div>
-        </div>
+        </button>
 
-        <div class="flex items-center gap-3">
+        <!-- Primary Workspace Navigation -->
+        <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80">
+            <button type="button" id="topNavUploadBtn" onclick="goToStep(1)"
+                    class="top-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition">
+                Upload Baru
+            </button>
+            <button type="button" id="topNavReportBtn" onclick="switchMainView('report')"
+                    class="top-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                Dashboard Laporan
+            </button>
+            <button type="button" id="topNavForecastBtn" onclick="switchMainView('forecast')"
+                    class="top-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                Prediksi & Optimasi
+            </button>
+            <button type="button" id="topNavHistoryBtn" onclick="switchMainView('history')"
+                    class="top-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                <span>Riwayat File</span>
+                <span id="navHistoryBadge" class="px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-800 text-[11px] font-bold">{{ count($histories) }}</span>
+            </button>
+        </nav>
+
+        <!-- User & Currency Controls -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
             <button type="button" onclick="openProfileModal()"
-                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
-                Mata Uang: <span id="navCurrencyLabel" class="text-slate-900">{{ $preferredCurrency }}</span>
+                    class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                <span class="hidden sm:inline text-slate-500 font-normal">Mata Uang:</span>
+                <span id="navCurrencyLabel" class="text-slate-900">{{ $preferredCurrency }}</span>
             </button>
 
             <button type="button" onclick="openProfileModal()"
-                    class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full hover:bg-slate-100 transition">
+                    class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full border border-transparent hover:border-slate-200 hover:bg-slate-50 transition">
                 @if($user->avatar_url)
                     <img src="{{ $user->avatar_url }}" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-slate-300">
                 @else
@@ -40,20 +64,36 @@
                         {{ $initials }}
                     </div>
                 @endif
-                <span class="text-sm font-medium text-slate-800">{{ $user->name }}</span>
+                <span class="hidden sm:inline text-sm font-medium text-slate-800 max-w-[130px] truncate">{{ $user->name }}</span>
             </button>
 
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="text-sm font-medium text-slate-500 hover:text-slate-900 px-2 py-1 transition">
+                <button type="submit" class="text-xs sm:text-sm font-medium text-slate-500 hover:text-rose-700 px-2 py-1.5 rounded-lg hover:bg-rose-50/70 transition">
                     Keluar
                 </button>
             </form>
         </div>
     </div>
+
+    <!-- Mobile Quick Nav Strip -->
+    <div class="md:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-1.5 overflow-x-auto bg-slate-50/70">
+        <button type="button" onclick="goToStep(1)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-800 whitespace-nowrap">
+            Upload Baru
+        </button>
+        <button type="button" onclick="switchMainView('report')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">
+            Laporan
+        </button>
+        <button type="button" onclick="switchMainView('forecast')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">
+            Prediksi & Optimasi
+        </button>
+        <button type="button" onclick="switchMainView('history')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">
+            Riwayat ({{ count($histories) }})
+        </button>
+    </div>
 </header>
 
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
     @if(session('status'))
         <div class="mb-6 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 no-print">
             {{ session('status') }}
@@ -64,16 +104,16 @@
         <div>
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Sistem Kecerdasan Bisnis Keuangan Pribadi</h1>
             <p class="text-sm text-slate-500 mt-1">
-                Ubah data transaksi menjadi <strong>Prediksi</strong>, <strong>Optimasi Anggaran</strong>, dan <strong>Adaptasi Strategi</strong> (Optimistis, Normal, Pesimistis).
+                Analisis arus kas multi-bulan, <strong>Prediksi</strong>, <strong>Optimasi Anggaran</strong>, dan <strong>Adaptasi Strategi</strong> dalam satu workspace terpadu.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
             <button type="button" onclick="loadSampleTwoMonths()"
-                    class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-medium shadow-xs transition">
-                Coba Data Contoh (Kategori Rapih)
+                    class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold shadow-2xs transition">
+                Coba Data Contoh (2 Bulan)
             </button>
             <button type="button" onclick="switchMainView('history')"
-                    class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition">
+                    class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-2xs transition">
                 Riwayat File (<span id="historyCountBadge">{{ count($histories) }}</span>)
             </button>
         </div>
@@ -109,28 +149,63 @@
 
     <div id="globalAlert" class="hidden mb-6 p-4 rounded-xl border text-sm"></div>
 
-    <!-- STEP 1: UPLOAD -->
-    <section id="stepSection1" class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center shadow-xs">
-        <div class="max-w-lg mx-auto">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center mb-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
-                </svg>
+    <!-- STEP 1: UPLOAD FILE EXCEL / CSV -->
+    <section id="stepSection1" class="space-y-6">
+        @if(count($histories) > 0)
+            @php $latestHistory = $histories[0]; @endphp
+            <div id="quickHistoryAccessBanner" class="bg-white rounded-2xl border border-slate-200 p-4 sm:px-6 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-xs border border-emerald-200">
+                        +DATA
+                    </div>
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Lanjutkan dari Riwayat Tersimpan</div>
+                        <div class="text-sm font-bold text-slate-900 mt-0.5">
+                            {{ $latestHistory->title }}
+                            <span class="text-xs font-normal text-slate-500">({{ $latestHistory->original_filename }})</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" onclick="DatasetAppendManager.openModal({{ $latestHistory->id }})"
+                            class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition shadow-2xs">
+                        + Tambah Data ke File Ini
+                    </button>
+                    <button type="button" onclick="reopenHistory({{ $latestHistory->id }})"
+                            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
+                        Buka Laporan
+                    </button>
+                    <button type="button" onclick="switchMainView('history')"
+                            class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        Semua Riwayat ({{ count($histories) }})
+                    </button>
+                </div>
             </div>
-            <h2 class="text-lg font-bold text-slate-900">Upload File Excel atau CSV</h2>
-            <p class="text-sm text-slate-500 mt-1.5">
-                Unggah file <strong>Data_Keuangan_Fradith_Rapih-v5.xlsx</strong> atau file transaksi lainnya (.xlsx, .xls, .csv) untuk menjalankan <strong>Prediction</strong>, <strong>Optimization</strong>, dan <strong>Adaptability</strong>.
-            </p>
+        @endif
 
-            <input type="file" id="spreadsheetFileInput"
-                   accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-                   class="hidden">
+        <!-- Card Upload Excel / CSV -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center shadow-xs">
+            <div class="max-w-xl mx-auto">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center mb-4">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                    </svg>
+                </div>
+                <h2 class="text-lg font-bold text-slate-900">Upload File Excel atau CSV</h2>
+                <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+                    Unggah file <strong>Data_Keuangan_Fradith_Rapih-v5.xlsx</strong> atau laporan transaksi lainnya (.xlsx, .xls, .csv) untuk langsung masuk ke tahap pemetaan kolom.
+                </p>
 
-            <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button type="button" onclick="document.getElementById('spreadsheetFileInput').click()"
-                        class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition shadow-xs">
-                    Pilih File Excel / CSV
-                </button>
+                <input type="file" id="spreadsheetFileInput"
+                       accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                       class="hidden">
+
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <button type="button" onclick="document.getElementById('spreadsheetFileInput').click()"
+                            class="w-full sm:w-auto sm:min-w-[260px] px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition shadow-xs">
+                        Pilih File Excel / CSV
+                    </button>
+                </div>
             </div>
         </div>
     </section>
@@ -150,6 +225,17 @@
 
         <div id="splitColumnNotice" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
             Kolom terpisah <strong>Nominal Masuk</strong> & <strong>Nominal Keluar</strong> terdeteksi otomatis. Pemasukan dan pengeluaran akan dipisahkan sehingga tidak terjumlah ganda.
+        </div>
+
+        <div id="projectGroupNotice" class="hidden mt-4 p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900"></div>
+
+        <div id="debitCreditBox" class="hidden mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <label for="mapDebitMeaning" class="block font-semibold mb-1.5">Kolom <strong>Debit</strong> & <strong>Kredit</strong> terdeteksi. Apa arti Debit di file ini?</label>
+            <select id="mapDebitMeaning" class="w-full md:w-2/3 px-3 py-2 rounded-xl border border-amber-300 text-sm bg-white">
+                <option value="expense">Debit = Uang Keluar, Kredit = Uang Masuk (mutasi rekening bank)</option>
+                <option value="income">Debit = Uang Masuk, Kredit = Uang Keluar (buku kas internal / laporan kas)</option>
+            </select>
+            <p id="debitMeaningHint" class="mt-1.5 text-amber-800"></p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
@@ -175,6 +261,15 @@
                     <div>
                         <div class="text-sm font-medium text-slate-800">Filter Outlier Otomatis</div>
                         <div class="text-xs text-slate-500">Singkirkan lonjakan ekstrem (IQR)</div>
+                    </div>
+                </label>
+            </div>
+            <div class="flex items-end md:col-span-3">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 w-full cursor-pointer">
+                    <input type="checkbox" id="fixSwappedDatesCheckbox" checked class="rounded border-slate-300 text-slate-900">
+                    <div>
+                        <div class="text-sm font-medium text-slate-800">Perbaiki tanggal tertukar otomatis</div>
+                        <div class="text-xs text-slate-500">Mis. 3 Nov yang terbaca 11 Maret (format hari/bulan terbalik). Hanya diterapkan bila polanya jelas; jumlahnya ditampilkan setelah analisis.</div>
                     </div>
                 </label>
             </div>
@@ -241,6 +336,10 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button type="button" id="btnOpenAppendFromActive" onclick="openAppendForActiveDataset()"
+                            class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-white transition shadow-2xs">
+                        + Tambah Transaksi
+                    </button>
                     <button type="button" onclick="exportCurrentReportCsv()"
                             class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
                         Export CSV Periode Ini
@@ -290,6 +389,24 @@
 
         <!-- TAB A: LAPORAN KEUANGAN -->
         <div id="panelReport" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between print-shadow-none">
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saldo Awal Periode</div>
+                        <div id="kpiOpeningBalance" class="mt-2 text-2xl font-bold text-slate-900">Rp 0</div>
+                        <div id="kpiOpeningSub" class="mt-1 text-xs text-slate-500">Posisi kas awal periode terpilih</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Opening</span>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between print-shadow-none">
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saldo Akhir Periode</div>
+                        <div id="kpiClosingBalance" class="mt-2 text-2xl font-bold text-slate-900">Rp 0</div>
+                        <div id="kpiClosingSub" class="mt-1 text-xs text-slate-500">Saldo Awal + Arus Kas Bersih</div>
+                    </div>
+                    <span id="kpiClosingBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800">Closing</span>
+                </div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 print-shadow-none">
                     <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Pemasukan</div>
@@ -401,14 +518,14 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 print-shadow-none">
                     <h3 class="text-base font-bold text-slate-900 mb-3">Ringkasan per Kategori</h3>
-                    <div class="overflow-x-auto">
+                    <div class="overflow-auto max-h-[22rem] print:max-h-none print:overflow-visible rounded-lg">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
                             <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                                 <tr>
-                                    <th class="px-3 py-2.5 text-left font-semibold">Kategori</th>
-                                    <th class="px-3 py-2.5 text-left font-semibold">Jenis</th>
-                                    <th class="px-3 py-2.5 text-right font-semibold">Total</th>
-                                    <th class="px-3 py-2.5 text-right font-semibold">Porsi</th>
+                                    <th class="sticky top-0 z-10 bg-slate-50 px-3 py-2.5 text-left font-semibold">Kategori</th>
+                                    <th class="sticky top-0 z-10 bg-slate-50 px-3 py-2.5 text-left font-semibold">Jenis</th>
+                                    <th class="sticky top-0 z-10 bg-slate-50 px-3 py-2.5 text-right font-semibold">Total</th>
+                                    <th class="sticky top-0 z-10 bg-slate-50 px-3 py-2.5 text-right font-semibold">Porsi</th>
                                 </tr>
                             </thead>
                             <tbody id="categorySummaryBody" class="divide-y divide-slate-100"></tbody>
@@ -434,6 +551,61 @@
                 </div>
             </div>
 
+            <!-- Kontrol per Proyek -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 print-shadow-none">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Kontrol per Proyek</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Uang masuk, uang keluar, dan sisa tiap proyek. Mengikuti filter bulan &amp; kanal di atas. Klik proyek untuk melihat rinciannya.</p>
+                    </div>
+                    <select id="projectSortSelect" onchange="projectSortMode = this.value; renderProjectControlling()"
+                            class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                        <option value="income">Urutkan: Uang masuk terbesar</option>
+                        <option value="expense">Urutkan: Uang keluar terbesar</option>
+                        <option value="net_asc">Urutkan: Sisa terkecil dulu</option>
+                        <option value="name">Urutkan: Nama A-Z</option>
+                    </select>
+                </div>
+                <div class="overflow-auto max-h-[26rem] print:max-h-none print:overflow-visible rounded-lg">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                            <tr>
+                                <th class="sticky top-0 z-10 bg-slate-50 px-3 py-2.5 text-left font-semibold">Proyek</th>
+                                <th class="sticky top-0 z-10 bg-slate-50 px-3 py-2.5 text-right font-semibold">Uang Masuk</th>
+                                <th class="sticky top-0 z-10 bg-slate-50 px-3 py-2.5 text-right font-semibold">Uang Keluar</th>
+                                <th class="sticky top-0 z-10 bg-slate-50 px-3 py-2.5 text-right font-semibold">Sisa</th>
+                                <th class="sticky top-0 z-10 bg-slate-50 px-3 py-2.5 text-right font-semibold">Margin</th>
+                                <th class="sticky top-0 z-10 bg-slate-50 px-3 py-2.5 text-right font-semibold">Transaksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projectControllingBody" class="divide-y divide-slate-100"></tbody>
+                        <tfoot id="projectControllingFoot" class="sticky bottom-0 bg-slate-50 font-semibold text-slate-900"></tfoot>
+                    </table>
+                </div>
+
+                <div id="projectDrillBox" class="hidden mt-5 rounded-xl border border-slate-200">
+                    <div class="flex items-center justify-between px-4 py-3 bg-slate-50 rounded-t-xl border-b border-slate-200">
+                        <h4 id="projectDrillTitle" class="text-sm font-bold text-slate-900"></h4>
+                        <button type="button" onclick="closeProjectDrill()" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Tutup &times;</button>
+                    </div>
+                    <div class="scroll-box">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="text-xs uppercase text-slate-500">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-semibold">Tanggal</th>
+                                    <th class="px-3 py-2 text-left font-semibold">Keterangan</th>
+                                    <th class="px-3 py-2 text-right font-semibold">Masuk</th>
+                                    <th class="px-3 py-2 text-right font-semibold">Keluar</th>
+                                    <th class="px-3 py-2 text-right font-semibold">Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectDrillBody" class="divide-y divide-slate-100"></tbody>
+                            <tfoot id="projectDrillFoot" class="bg-slate-50 font-semibold text-slate-900"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <!-- Detailed Ledger -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 print-shadow-none">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -454,7 +626,7 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <div class="scroll-box border border-slate-200 rounded-xl">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
                         <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                             <tr>
@@ -526,10 +698,20 @@
                         </div>
                         <h3 id="forecastRecommendedTitle" class="mt-2 text-lg font-bold text-slate-900">-</h3>
                         <p id="forecastRecommendedReason" class="mt-1 text-xs text-slate-600">-</p>
+                        <p id="forecastHorizonNote" class="mt-1 text-xs text-slate-500"></p>
                     </div>
 
                     <!-- Dropdown Pemilih Model Prediksi -->
                     <div class="w-full lg:w-96 no-print">
+                        <div class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Horizon Prediksi
+                        </div>
+                        <div class="inline-flex rounded-xl border border-slate-300 bg-slate-50 p-0.5 mb-3">
+                            <button type="button" id="horizonBtnDaily" onclick="setForecastHorizon('daily')"
+                                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white">7 Hari ke Depan</button>
+                            <button type="button" id="horizonBtnMonthly" onclick="setForecastHorizon('monthly')"
+                                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700">1 Bulan ke Depan</button>
+                        </div>
                         <label for="forecastModelDropdown" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
                             Pilih Model Prediksi
                         </label>
@@ -542,11 +724,11 @@
                 <!-- KPI Ringkas Prediksi -->
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                     <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                        <div class="text-xs text-slate-500">Proyeksi Pemasukan (7 Hari)</div>
+                        <div id="predIncomeLabel" class="text-xs text-slate-500">Proyeksi Pemasukan (7 Hari)</div>
                         <div id="predTotalIncome" class="mt-1 text-lg font-bold text-emerald-800">Rp 0</div>
                     </div>
                     <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                        <div class="text-xs text-slate-500">Proyeksi Pengeluaran (7 Hari)</div>
+                        <div id="predExpenseLabel" class="text-xs text-slate-500">Proyeksi Pengeluaran (7 Hari)</div>
                         <div id="predTotalExpense" class="mt-1 text-lg font-bold text-rose-800">Rp 0</div>
                     </div>
                     <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
@@ -571,13 +753,22 @@
                                 <th class="px-4 py-3 text-left font-semibold">Metode Prediksi</th>
                                 <th class="px-4 py-3 text-right font-semibold">Error (RMSE)</th>
                                 <th class="px-4 py-3 text-right font-semibold">MAPE</th>
-                                <th class="px-4 py-3 text-right font-semibold">Estimasi Hari +1</th>
-                                <th class="px-4 py-3 text-right font-semibold">Total 7 Hari</th>
+                                <th id="thNextEst" class="px-4 py-3 text-right font-semibold">Estimasi Hari +1</th>
+                                <th id="thTotalHorizon" class="px-4 py-3 text-right font-semibold">Total 7 Hari</th>
                                 <th class="px-4 py-3 text-center font-semibold">Status Kecocokan</th>
                             </tr>
                         </thead>
                         <tbody id="forecastModelsBody" class="divide-y divide-slate-100"></tbody>
                     </table>
+                </div>
+
+                <!-- Penjelasan Cara Menghitung Tiap Metode Prediksi -->
+                <div class="pt-5 border-t border-slate-100 space-y-4">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-900">Cara Menghitung Tiap Metode Prediksi</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Semua metode memakai data pengeluaran harian. Angka contoh di bawah diambil langsung dari data Anda.</p>
+                    </div>
+                    <div id="forecastMethodGuide" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
                 </div>
             </div>
 
@@ -770,15 +961,15 @@
                         </div>
                     </div>
 
-                    <div class="lg:col-span-3 overflow-x-auto border border-slate-200 rounded-2xl">
+                    <div class="lg:col-span-3 overflow-auto max-h-[28rem] print:max-h-none print:overflow-visible border border-slate-200 rounded-2xl">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
                             <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                                 <tr>
-                                    <th class="px-3 py-3 text-left font-semibold">Kategori</th>
-                                    <th class="px-3 py-3 text-left font-semibold">Kelompok 50/30/20</th>
-                                    <th class="px-3 py-3 text-right font-semibold">Baseline</th>
-                                    <th class="px-3 py-3 text-right font-semibold">Optimal</th>
-                                    <th class="px-3 py-3 text-right font-semibold">Penghematan</th>
+                                    <th class="sticky top-0 z-10 bg-slate-50 px-3 py-3 text-left font-semibold">Kategori</th>
+                                    <th class="sticky top-0 z-10 bg-slate-50 px-3 py-3 text-left font-semibold">Kelompok 50/30/20</th>
+                                    <th class="sticky top-0 z-10 bg-slate-50 px-3 py-3 text-right font-semibold">Baseline</th>
+                                    <th class="sticky top-0 z-10 bg-slate-50 px-3 py-3 text-right font-semibold">Optimal</th>
+                                    <th class="sticky top-0 z-10 bg-slate-50 px-3 py-3 text-right font-semibold">Penghematan</th>
                                 </tr>
                             </thead>
                             <tbody id="optAllocationsBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -920,15 +1111,152 @@
         </div>
 
         <!-- TAB C: RIWAYAT -->
-        <div id="panelHistory" class="hidden bg-white rounded-2xl border border-slate-200 p-6">
-            <div class="mb-4">
-                <h3 class="text-base font-bold text-slate-900">Riwayat Analisis Tersimpan</h3>
-                <p class="text-xs text-slate-500">Buka kembali laporan sebelumnya atau hapus riwayat yang tidak diperlukan.</p>
+        <div id="panelHistory" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Riwayat File & Laporan Tersimpan</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Buka kembali laporan lama atau klik <strong>+ Tambah Data</strong> untuk menambahkan transaksi baru (input manual atau gabung file Excel/CSV) ke file yang sudah ada.
+                    </p>
+                </div>
+                <button type="button" onclick="goToStep(1)"
+                        class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition self-start sm:self-auto">
+                    + Upload File Baru
+                </button>
             </div>
-            <div id="historyListContainer" class="divide-y divide-slate-200"></div>
+            <div id="historyListContainer" class="divide-y divide-slate-200 mt-2"></div>
         </div>
     </section>
 </main>
+
+<!-- MODAL: TAMBAH DATA KE FILE RIWAYAT -->
+<div id="appendDatasetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-2xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4 bg-slate-50/60">
+            <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold">
+                    Perbarui Riwayat Laporan
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mt-1">
+                    Tambah Data Transaksi ke: <span id="appendModalTargetTitle" class="text-emerald-800">-</span>
+                </h3>
+                <p id="appendModalTargetMeta" class="text-xs text-slate-500 mt-0.5">-</p>
+            </div>
+            <button type="button" onclick="DatasetAppendManager.closeModal()"
+                    class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-slate-900 flex items-center justify-center text-lg font-bold">
+                &times;
+            </button>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="px-6 pt-4 pb-3 border-b border-slate-100 flex flex-wrap items-center gap-2">
+            <button type="button" id="appendTabBtnManual" onclick="DatasetAppendManager.switchTab('manual')"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">
+                1. Input Manual Cepat
+            </button>
+            <button type="button" id="appendTabBtnFile" onclick="DatasetAppendManager.switchTab('file')"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                2. Gabung File Excel / CSV
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 overflow-y-auto space-y-4 flex-1">
+            <div id="appendModalAlert" class="hidden"></div>
+
+            <datalist id="appendCategoryDatalist"></datalist>
+            <datalist id="appendChannelDatalist"></datalist>
+
+            <!-- PANEL 1: INPUT MANUAL MULTI-BARIS -->
+            <div id="appendTabPanelManual" class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-xs text-slate-500">
+                        Ketik transaksi baru di bawah ini. Kolom Kategori & Metode Bayar otomatis menyarankan data dari file riwayat Anda.
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="DatasetAppendManager.addManualRow(true)"
+                                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+                            + Duplikat Baris Terakhir
+                        </button>
+                        <button type="button" onclick="DatasetAppendManager.addManualRow(false)"
+                                class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white">
+                            + Tambah Baris
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs">
+                        <thead class="bg-slate-50 text-slate-600">
+                            <tr>
+                                <th class="px-2 py-2 text-left font-semibold">Tanggal</th>
+                                <th class="px-2 py-2 text-left font-semibold">Tipe</th>
+                                <th class="px-2 py-2 text-left font-semibold">Kategori</th>
+                                <th class="px-2 py-2 text-left font-semibold">Metode Bayar</th>
+                                <th class="px-2 py-2 text-left font-semibold">Keterangan</th>
+                                <th class="px-2 py-2 text-right font-semibold">Nominal</th>
+                                <th class="px-2 py-2 text-right font-semibold"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="appendManualTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- TAB 2: GABUNG FILE (Excel / CSV / PDF mutasi bank) -->
+            <div id="appendTabPanelFile" class="hidden space-y-3">
+                <label for="appendSpreadsheetInput"
+                       class="block cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50/40 transition p-6 text-center">
+                    <span class="block text-sm font-semibold text-slate-800">Klik untuk pilih file</span>
+                    <span class="block text-xs text-slate-500 mt-1">Excel (.xlsx/.xls), CSV, atau PDF mutasi rekening BCA. Data langsung digabung ke laporan ini.</span>
+                    <input type="file" id="appendSpreadsheetInput" accept=".xlsx,.xls,.csv,.pdf" class="hidden"
+                           onchange="DatasetAppendManager.handleSpreadsheetSelected(this.files[0])">
+                </label>
+
+                <div id="appendFileStatusBox" class="hidden rounded-xl border border-slate-200 bg-white p-4">
+                    <p id="appendFileStatusTitle" class="text-sm font-semibold text-slate-900"></p>
+                    <p id="appendFileStatusSub" class="text-xs text-slate-500 mt-0.5"></p>
+                    <p id="appendFileCheckNote" class="hidden mt-2 text-xs rounded-lg px-3 py-2"></p>
+                    <div class="mt-3 overflow-x-auto rounded-lg border border-slate-100">
+                        <table class="min-w-full text-xs">
+                            <tbody id="appendFilePreviewBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="mt-2 text-[11px] text-slate-400">Pratinjau 5 baris pertama.</p>
+                </div>
+            </div>
+
+            <!-- Opsi Deduplikasi & Outlier -->
+            <div class="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-600 border-t border-slate-100">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="appendDeduplicateCheckbox" checked class="rounded border-slate-300 text-slate-900">
+                    <span>Saring transaksi duplikat identik otomatis</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="appendOutliersCheckbox" class="rounded border-slate-300 text-slate-900">
+                    <span>Saring outlier ekstrem (IQR 2.5x)</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <span id="appendReadyCountBadge" class="text-xs font-semibold text-slate-600">0 baris siap digabung</span>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="DatasetAppendManager.closeModal()"
+                        class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                    Batal
+                </button>
+                <button type="button" id="btnConfirmAppendDataset" onclick="DatasetAppendManager.submitAppend()"
+                        class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-white transition shadow-2xs">
+                    Gabungkan & Perbarui Laporan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- PROFILE & CURRENCY MODAL -->
 <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 no-print">
@@ -992,6 +1320,7 @@ let selectedPeriodKey = 'ALL';
 let selectedChannelKey = 'ALL';
 let selectedCategoryKey = 'ALL';
 let selectedForecastModelKey = null;
+let forecastHorizonMode = 'daily';
 let currentIntelligenceState = null;
 let whatIfCutsState = {};
 
@@ -1042,6 +1371,24 @@ function hideAlert() {
     document.getElementById('globalAlert').classList.add('hidden');
 }
 
+function setActiveTopNav(key) {
+    const map = {
+        upload: 'topNavUploadBtn',
+        report: 'topNavReportBtn',
+        forecast: 'topNavForecastBtn',
+        history: 'topNavHistoryBtn'
+    };
+    Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (k === key) {
+            el.className = 'top-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition flex items-center gap-1.5';
+        } else {
+            el.className = 'top-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+        }
+    });
+}
+
 function goToStep(stepNum) {
     [1, 2, 3].forEach(n => {
         const sec = document.getElementById('stepSection' + n);
@@ -1054,19 +1401,29 @@ function goToStep(stepNum) {
             pill.className = 'flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition bg-white text-slate-600 border-slate-200';
         }
     });
+    if (stepNum === 1 || stepNum === 2) {
+        setActiveTopNav('upload');
+    }
 }
 
 function switchMainView(tabName) {
-    if (!activeAnalysis && tabName === 'history') {
-        goToStep(3);
-        switchReportTab('history');
-        renderHistoryList(INITIAL_HISTORIES);
+    if (!activeAnalysis) {
+        if (tabName === 'history') {
+            goToStep(3);
+            switchReportTab('history');
+            renderHistoryList(INITIAL_HISTORIES);
+            return;
+        }
+        if (INITIAL_HISTORIES && INITIAL_HISTORIES.length > 0) {
+            reopenHistory(INITIAL_HISTORIES[0].id, tabName);
+            return;
+        }
+        showAlert('Belum ada laporan aktif. Silakan unggah file Excel/CSV atau pilih data contoh terlebih dahulu.');
+        goToStep(1);
         return;
     }
-    if (activeAnalysis) {
-        goToStep(3);
-        switchReportTab(tabName);
-    }
+    goToStep(3);
+    switchReportTab(tabName);
 }
 
 function switchReportTab(tabName) {
@@ -1086,9 +1443,18 @@ function switchReportTab(tabName) {
             panel.classList.add('hidden');
         }
     });
+    setActiveTopNav(tabName);
     if (tabName === 'history') {
         fetchHistories();
     }
+}
+
+function openAppendForActiveDataset() {
+    if (!activeAnalysis || !activeAnalysis.id) {
+        showAlert('Simpan atau buka file dari Riwayat File terlebih dahulu untuk menambahkan data transaksi.');
+        return;
+    }
+    DatasetAppendManager.openModal(activeAnalysis.id, activeAnalysis);
 }
 
 document.getElementById('spreadsheetFileInput').addEventListener('change', async function (e) {
@@ -1108,7 +1474,7 @@ document.getElementById('spreadsheetFileInput').addEventListener('change', async
             const allSheetNames = workbook.SheetNames || [];
             let parsedSheetNames = [];
 
-            const headerKeywords = ['tanggal', 'tgl', 'date', 'nominal', 'jumlah', 'amount', 'tipe', 'type', 'kategori', 'category', 'keterangan', 'nama transaksi', 'metode'];
+            const headerKeywords = ['tanggal', 'tgl', 'date', 'nominal', 'jumlah', 'amount', 'uang masuk', 'uang keluar', 'pemasukan', 'pengeluaran', 'debit', 'kredit', 'tipe', 'type', 'kategori', 'category', 'keterangan', 'nama transaksi', 'metode'];
 
             const detectHeaderRowIndex = (matrix) => {
                 let bestIdx = -1;
@@ -1126,7 +1492,7 @@ document.getElementById('spreadsheetFileInput').addEventListener('change', async
                             score++;
                         }
                         if (/^(tanggal|tgl|date|waktu)$/.test(val)) hasDateCol = true;
-                        if (/(nominal|jumlah|amount|total)/.test(val) && !val.includes('saldo')) hasAmountCol = true;
+                        if (/(nominal|jumlah|amount|total|uang masuk|uang keluar|pemasukan|pengeluaran|debit|kredit)/.test(val) && !val.includes('saldo')) hasAmountCol = true;
                     });
                     if (hasDateCol && hasAmountCol && score > bestScore) {
                         bestScore = score;
@@ -1298,7 +1664,14 @@ function autoGuessMapping(headers) {
 
     if (!map.date && usable[0]) map.date = usable[0];
     if (!map.description && usable[1]) map.description = usable[1];
-    if (!map.amount && usable.length) map.amount = usable[usable.length - 1];
+    if (!map.amount) {
+        const splitHit = usable.find(h => /^(nominal masuk|uang masuk|pemasukan|nominal keluar|uang keluar|pengeluaran|debit|debet|kredit|credit)$/i.test(h.trim()));
+        if (splitHit) map.amount = '';
+        else {
+            const nonSaldo = usable.filter(h => !h.toLowerCase().includes('saldo'));
+            if (nonSaldo.length) map.amount = nonSaldo[nonSaldo.length - 1];
+        }
+    }
     return map;
 }
 
@@ -1308,15 +1681,77 @@ function populateMappingStep() {
     document.getElementById('reportTitleInput').value = uploadedRawState.filename.replace(/\.(xlsx|xls|csv)$/i, '');
 
     const lowerHeaders = uploadedRawState.headers.map(h => h.toLowerCase().trim());
-    const hasSplitCols = lowerHeaders.includes('nominal masuk') && lowerHeaders.includes('nominal keluar');
+    const hasSplitCols = (lowerHeaders.includes('nominal masuk') || lowerHeaders.includes('uang masuk') || lowerHeaders.includes('pemasukan')) && (lowerHeaders.includes('nominal keluar') || lowerHeaders.includes('uang keluar') || lowerHeaders.includes('pengeluaran'));
     const noticeEl = document.getElementById('splitColumnNotice');
     if (hasSplitCols) noticeEl.classList.remove('hidden');
     else noticeEl.classList.add('hidden');
+
+    const findHeader = (re) => uploadedRawState.headers.find(h => re.test(h.toLowerCase().trim()));
+    const debitHeader = findHeader(/^(debit|debet)$/);
+    const kreditHeader = findHeader(/^(kredit|credit)$/);
+    const dcBox = document.getElementById('debitCreditBox');
+    if (debitHeader && kreditHeader && !hasSplitCols) {
+        dcBox.classList.remove('hidden');
+        // Tebak arti Debit dari deskripsi baris: "masuk/terima/pendapatan" lebih sering di kolom mana?
+        const incomeWord = /(masuk|terima|pendapatan|income|setoran|pelunasan|dp\b)/i;
+        const num = (v) => Number(String(v ?? '').replace(/[^0-9.\-]/g, '')) || 0;
+        let inDebit = 0, inKredit = 0;
+        const descKey = uploadedRawState.suggestedMapping.description;
+        uploadedRawState.rows.forEach(r => {
+            const d = num(r[debitHeader]), k = num(r[kreditHeader]);
+            const desc = String(r[descKey] ?? '');
+            if (!incomeWord.test(desc)) return;
+            if (d > 0 && k === 0) inDebit++;
+            else if (k > 0 && d === 0) inKredit++;
+        });
+        const guess = inDebit > inKredit ? 'income' : 'expense';
+        document.getElementById('mapDebitMeaning').value = guess;
+        document.getElementById('debitMeaningHint').textContent =
+            'Tebakan otomatis dari keterangan transaksi (' + inDebit + ' baris "masuk" di Debit vs ' + inKredit + ' di Kredit). Periksa pratinjau, ubah bila salah.';
+    } else {
+        dcBox.classList.add('hidden');
+    }
 
     const badgesEl = document.getElementById('detectedSheetsBadges');
     badgesEl.innerHTML = uploadedRawState.sheets.map(s =>
         `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Sheet: ${escapeHtml(s)}</span>`
     ).join('');
+
+    // Kolom pengelompokan otomatis: bila kolom Kategori hampir kosong tapi ada kolom Proyek yang terisi,
+    // pakai Proyek supaya semua grafik & ringkasan dikelompokkan per proyek.
+    const fillRate = (h) => {
+        if (!h || !uploadedRawState.rows.length) return 0;
+        let n = 0;
+        uploadedRawState.rows.forEach(r => { if (String(r[h] ?? '').trim() !== '') n++; });
+        return n / uploadedRawState.rows.length;
+    };
+    const projectHeader = uploadedRawState.headers.find(h => /^(proyek|project|nama proyek|kode proyek|job|cost center)$/i.test(h.trim()));
+    const noticeProj = document.getElementById('projectGroupNotice');
+    noticeProj.classList.add('hidden');
+    if (projectHeader && fillRate(projectHeader) >= 0.3) {
+        const cur = uploadedRawState.suggestedMapping.category;
+        if (!cur || fillRate(cur) < 0.3) {
+            uploadedRawState.suggestedMapping.category = projectHeader;
+            noticeProj.innerHTML = 'Kolom <strong>' + escapeHtml(cur || 'Kategori') + '</strong> hampir kosong, jadi data otomatis dikelompokkan per <strong>' + escapeHtml(projectHeader) + '</strong>. Ubah di "Kolom Kategori" bila tidak sesuai.';
+            noticeProj.classList.remove('hidden');
+        }
+    }
+
+    // Buku kas per proyek (satu sheet = satu proyek): bila tidak ada kolom kategori/proyek yang terisi,
+    // sheet ada >= 3 dan namanya bukan nama bulan, kelompokkan berdasarkan nama sheet.
+    {
+        const curCat = uploadedRawState.suggestedMapping.category;
+        // Sheet bulanan (Oktober, November 2026, dst.) = periode, bukan proyek. Cukup separuh sheet bernama bulan,
+        // supaya sheet tambahan seperti "Rekap" tidak membuat file bulanan salah dibaca sebagai per proyek.
+        const monthSheetCount = uploadedRawState.sheets.filter(sn => /(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)/i.test(sn)).length;
+        const sheetsLookLikeMonths = monthSheetCount >= uploadedRawState.sheets.length / 2;
+        if (uploadedRawState.sheets.length >= 3 && !sheetsLookLikeMonths &&
+            uploadedRawState.headers.includes('_sheet_name') && (!curCat || fillRate(curCat) < 0.3)) {
+            uploadedRawState.suggestedMapping.category = '_sheet_name';
+            noticeProj.innerHTML = 'File ini terdiri dari <strong>' + uploadedRawState.sheets.length + ' sheet</strong> dan tidak punya kolom proyek yang terisi, jadi <strong>setiap sheet dianggap satu proyek</strong>. Ubah di "Kolom Kategori" bila tidak sesuai.';
+            noticeProj.classList.remove('hidden');
+        }
+    }
 
     const selectIds = [
         ['mapDate', 'date'],
@@ -1366,7 +1801,9 @@ async function submitMappingAndAnalyze() {
             type: document.getElementById('mapType').value,
             description: document.getElementById('mapDescription').value,
             category: document.getElementById('mapCategory').value,
-            channel: document.getElementById('mapChannel').value
+            channel: document.getElementById('mapChannel').value,
+            debit_meaning: document.getElementById('mapDebitMeaning').value,
+            fix_swapped_dates: document.getElementById('fixSwappedDatesCheckbox').checked
         },
         rows: uploadedRawState.rows
     };
@@ -1438,7 +1875,13 @@ function activateAnalysisResult(data) {
     selectedCategoryKey = 'ALL';
     selectedForecastModelKey = null;
     currentIntelligenceState = null;
+    projectDrillName = null;
 
+    const appendActiveBtn = document.getElementById('btnOpenAppendFromActive');
+    if (appendActiveBtn) {
+        if (data.id) appendActiveBtn.classList.remove('hidden');
+        else appendActiveBtn.classList.add('hidden');
+    }
     document.getElementById('activeReportTitle').textContent = data.title || 'Laporan Keuangan';
     const sheets = data.sheets_detected || [];
     document.getElementById('activeSheetsBadge').textContent =
@@ -1447,7 +1890,8 @@ function activateAnalysisResult(data) {
     const stats = data.cleaning_stats || {};
     document.getElementById('activeCleaningInfo').textContent =
         `Total ${stats.valid_count || 0} transaksi valid diproses (dari ${stats.raw_count || 0} baris mentah` +
-        (stats.removed_outliers ? `, ${stats.removed_outliers} outlier disaring` : '') + ').';
+        (stats.removed_outliers ? `, ${stats.removed_outliers} outlier disaring` : '') +
+        (stats.swapped_dates_fixed ? `, ${stats.swapped_dates_fixed} tanggal tertukar hari/bulan diperbaiki` : '') + ').';
 
     const months = data.available_months || [];
     const periodContainer = document.getElementById('periodFilterButtons');
@@ -1548,8 +1992,44 @@ function refreshReportAndForecastView() {
     const netCash = totalIncome - totalExpense;
     const savingsRate = totalIncome > 0 ? ((netCash / totalIncome) * 100).toFixed(1) : '0.0';
     const dailyList = Object.values(dailyMap).sort((a, b) => a.date.localeCompare(b.date));
-    let running = 0;
+
+    const globalOpening = Number(activeAnalysis.cleaning_stats?.opening_balance ?? 0);
+    let openingBalance = globalOpening;
+    if (selectedPeriodKey !== 'ALL' && selectedChannelKey === 'ALL' && selectedCategoryKey === 'ALL') {
+        const periodReport = activeAnalysis.report_by_period?.[selectedPeriodKey];
+        if (periodReport?.kpis?.opening_balance !== undefined) {
+            openingBalance = Number(periodReport.kpis.opening_balance);
+        } else {
+            const priorNet = (activeAnalysis.cleaned_rows || [])
+                .filter(r => r.month_key < selectedPeriodKey)
+                .reduce((acc, r) => acc + (r.type === 'income' ? Number(r.amount) : -Number(r.amount)), 0);
+            openingBalance = globalOpening + priorNet;
+        }
+    } else if (selectedChannelKey !== 'ALL' || selectedCategoryKey !== 'ALL') {
+        openingBalance = 0;
+    }
+
+    const closingBalance = openingBalance + netCash;
+    let running = openingBalance;
     dailyList.forEach(d => { running += d.net; d.cumulative = running; });
+
+    const openingEl = document.getElementById('kpiOpeningBalance');
+    const closingEl = document.getElementById('kpiClosingBalance');
+    const closingBadgeEl = document.getElementById('kpiClosingBadge');
+    if (openingEl) {
+        openingEl.textContent = formatMoney(openingBalance, baseCurrency);
+    }
+    if (closingEl) {
+        closingEl.textContent = formatMoney(closingBalance, baseCurrency);
+        closingEl.className = closingBalance >= 0
+            ? 'mt-2 text-2xl font-bold text-emerald-800'
+            : 'mt-2 text-2xl font-bold text-rose-800';
+    }
+    if (closingBadgeEl) {
+        closingBadgeEl.className = closingBalance >= 0
+            ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800'
+            : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800';
+    }
 
     const avgDailyExpense = dailyList.length > 0 ? (totalExpense / dailyList.length) : 0;
 
@@ -1611,6 +2091,7 @@ function refreshReportAndForecastView() {
         : '<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Tidak ada data kanal.</td></tr>';
 
     renderLedgerTable();
+    renderProjectControlling();
 
     // Update Financial Health Score & Executive Summary in Tab A
     const burnRate = totalIncome > 0 ? Math.min(999, Math.round((totalExpense / totalIncome) * 100)) : 100;
@@ -1779,6 +2260,140 @@ function renderCategoryDoughnut(expenseCats, baseCurrency) {
     });
 }
 
+let projectSortMode = 'income';
+let projectDrillName = null;
+let projectListCache = [];
+
+// Baris yang mengikuti filter bulan & kanal, tetapi TIDAK filter kategori/proyek (agar semua proyek tampil).
+function getRowsIgnoringCategory() {
+    if (!activeAnalysis) return [];
+    return (activeAnalysis.cleaned_rows || []).filter(r => {
+        const matchMonth = selectedPeriodKey === 'ALL' || r.month_key === selectedPeriodKey;
+        const matchChannel = selectedChannelKey === 'ALL' || r.channel === selectedChannelKey;
+        return matchMonth && matchChannel;
+    });
+}
+
+function renderProjectControlling() {
+    if (!activeAnalysis) return;
+    const base = activeAnalysis.base_currency || 'IDR';
+    const map = {};
+    getRowsIgnoringCategory().forEach(r => {
+        const name = r.category || 'Tanpa Proyek';
+        const p = map[name] || (map[name] = { name, income: 0, expense: 0, count: 0 });
+        const amt = Number(r.amount) || 0;
+        if (r.type === 'income') p.income += amt; else p.expense += amt;
+        p.count++;
+    });
+
+    const list = Object.values(map);
+    const sorters = {
+        income: (a, b) => b.income - a.income || b.expense - a.expense,
+        expense: (a, b) => b.expense - a.expense,
+        net_asc: (a, b) => (a.income - a.expense) - (b.income - b.expense),
+        name: (a, b) => a.name.localeCompare(b.name, 'id')
+    };
+    list.sort(sorters[projectSortMode] || sorters.income);
+    projectListCache = list;
+
+    const body = document.getElementById('projectControllingBody');
+    const foot = document.getElementById('projectControllingFoot');
+    if (!list.length) {
+        body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-slate-400">Belum ada data untuk filter ini.</td></tr>';
+        foot.innerHTML = '';
+        renderProjectDrill();
+        return;
+    }
+
+    let totIn = 0, totOut = 0, totCount = 0;
+    body.innerHTML = list.map((p, i) => {
+        const net = p.income - p.expense;
+        totIn += p.income; totOut += p.expense; totCount += p.count;
+        const margin = p.income > 0 ? Math.round((net / p.income) * 1000) / 10 : null;
+        const netClass = net < 0 ? 'text-rose-700' : 'text-emerald-800';
+        const active = p.name === projectDrillName ? 'bg-emerald-50/60' : 'hover:bg-slate-50/80';
+        return `
+            <tr class="cursor-pointer ${active}" onclick="openProjectDrill(${i})">
+                <td class="px-3 py-2.5 font-medium text-slate-900">${escapeHtml(p.name)}</td>
+                <td class="px-3 py-2.5 text-right text-emerald-800">${p.income ? formatMoney(p.income, base) : '-'}</td>
+                <td class="px-3 py-2.5 text-right text-rose-800">${p.expense ? formatMoney(p.expense, base) : '-'}</td>
+                <td class="px-3 py-2.5 text-right font-semibold ${netClass}">${formatMoney(net, base)}</td>
+                <td class="px-3 py-2.5 text-right text-slate-600">${margin === null ? '-' : margin.toLocaleString('id-ID') + '%'}</td>
+                <td class="px-3 py-2.5 text-right text-slate-600">${p.count}</td>
+            </tr>`;
+    }).join('');
+
+    const totNet = totIn - totOut;
+    foot.innerHTML = `
+        <tr>
+            <td class="px-3 py-2.5">Total ${list.length} proyek</td>
+            <td class="px-3 py-2.5 text-right">${formatMoney(totIn, base)}</td>
+            <td class="px-3 py-2.5 text-right">${formatMoney(totOut, base)}</td>
+            <td class="px-3 py-2.5 text-right ${totNet < 0 ? 'text-rose-700' : 'text-emerald-800'}">${formatMoney(totNet, base)}</td>
+            <td class="px-3 py-2.5 text-right">${totIn > 0 ? (Math.round((totNet / totIn) * 1000) / 10).toLocaleString('id-ID') + '%' : '-'}</td>
+            <td class="px-3 py-2.5 text-right">${totCount}</td>
+        </tr>`;
+
+    renderProjectDrill();
+}
+
+function openProjectDrill(i) {
+    const p = projectListCache[i];
+    if (!p) return;
+    projectDrillName = p.name;
+    renderProjectControlling();
+    const box = document.getElementById('projectDrillBox');
+    if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeProjectDrill() {
+    projectDrillName = null;
+    renderProjectControlling();
+}
+
+// Rincian satu proyek seperti sheet buku kas: Tanggal | Keterangan | Masuk | Keluar | Saldo berjalan.
+function renderProjectDrill() {
+    const box = document.getElementById('projectDrillBox');
+    if (!box) return;
+    if (!projectDrillName || !activeAnalysis) {
+        box.classList.add('hidden');
+        return;
+    }
+    const base = activeAnalysis.base_currency || 'IDR';
+    const rows = getRowsIgnoringCategory()
+        .map((r, idx) => ({ r, idx }))
+        .filter(x => (x.r.category || 'Tanpa Proyek') === projectDrillName)
+        .sort((a, b) => String(a.r.date).localeCompare(String(b.r.date)) || a.idx - b.idx)
+        .map(x => x.r);
+
+    document.getElementById('projectDrillTitle').textContent = projectDrillName + ' (' + rows.length + ' transaksi)';
+    let running = 0, totIn = 0, totOut = 0;
+    document.getElementById('projectDrillBody').innerHTML = rows.length
+        ? rows.map(r => {
+            const amt = Number(r.amount) || 0;
+            const isInc = r.type === 'income';
+            if (isInc) { running += amt; totIn += amt; } else { running -= amt; totOut += amt; }
+            return `
+                <tr>
+                    <td class="px-3 py-2 whitespace-nowrap text-slate-600">${escapeHtml(r.date)}</td>
+                    <td class="px-3 py-2 text-slate-900">${escapeHtml(r.description)}</td>
+                    <td class="px-3 py-2 text-right text-emerald-800">${isInc ? formatMoney(amt, base) : ''}</td>
+                    <td class="px-3 py-2 text-right text-rose-800">${isInc ? '' : formatMoney(amt, base)}</td>
+                    <td class="px-3 py-2 text-right font-medium ${running < 0 ? 'text-rose-700' : 'text-slate-900'}">${formatMoney(running, base)}</td>
+                </tr>`;
+        }).join('')
+        : '<tr><td colspan="5" class="px-3 py-4 text-center text-slate-400">Tidak ada transaksi proyek ini pada filter saat ini.</td></tr>';
+
+    document.getElementById('projectDrillFoot').innerHTML = `
+        <tr>
+            <td class="px-3 py-2" colspan="2">Total</td>
+            <td class="px-3 py-2 text-right">${formatMoney(totIn, base)}</td>
+            <td class="px-3 py-2 text-right">${formatMoney(totOut, base)}</td>
+            <td class="px-3 py-2 text-right ${running < 0 ? 'text-rose-700' : ''}">${formatMoney(running, base)}</td>
+        </tr>`;
+    box.classList.remove('hidden');
+}
+
 function renderLedgerTable() {
     if (!activeAnalysis) return;
     const baseCurrency = activeAnalysis.base_currency || 'IDR';
@@ -1895,8 +2510,43 @@ async function recalculateDecisionSupport() {
     } catch (e) {}
 }
 
-function renderDecisionSupportPanel(fc, baseCurrency) {
-    if (!fc) return;
+function monthLabelId(key) {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(key));
+    if (!m) return String(key);
+    const names = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    return `${names[Number(m[2]) - 1] || m[2]} ${m[1]}`;
+}
+
+async function setForecastHorizon(mode) {
+    forecastHorizonMode = (mode === 'monthly') ? 'monthly' : 'daily';
+    if (!currentIntelligenceState) return;
+    const cur = activeAnalysis?.base_currency || 'IDR';
+
+    // Hasil lama (mis. dibuka dari Riwayat File sebelum update) belum punya hitungan bulanan:
+    // minta server menghitung ulang agar tombol tidak diam saja.
+    if (forecastHorizonMode === 'monthly' && !currentIntelligenceState.forecast_monthly) {
+        await recalculateDecisionSupport();
+        if (!currentIntelligenceState.forecast_monthly) {
+            forecastHorizonMode = 'daily';
+            renderDecisionSupportPanel(currentIntelligenceState, cur);
+            document.getElementById('forecastHorizonNote').textContent =
+                'Perhitungan 1 bulan belum diterima dari server. Pastikan file backend revisi sudah terpasang (jalankan php artisan optimize:clear), lalu upload ulang data.';
+            return;
+        }
+    }
+    renderDecisionSupportPanel(currentIntelligenceState, cur);
+}
+
+function renderDecisionSupportPanel(fcFull, baseCurrency) {
+    if (!fcFull) return;
+    const monthly = (forecastHorizonMode === 'monthly' && !!fcFull.forecast_monthly);
+    const fc = monthly ? Object.assign({}, fcFull, fcFull.forecast_monthly) : fcFull;
+
+    const btnOn = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white';
+    const btnOff = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700';
+    document.getElementById('horizonBtnDaily').className = monthly ? btnOff : btnOn;
+    document.getElementById('horizonBtnMonthly').className = monthly ? btnOn : btnOff;
+
     const modelsObj = fc.models || {};
     const recKey = fc.recommended_key || Object.keys(modelsObj)[0];
     if (!selectedForecastModelKey || !modelsObj[selectedForecastModelKey]) {
@@ -1928,6 +2578,31 @@ function renderDecisionSupportPanel(fc, baseCurrency) {
         ? (fc.reason || '-')
         : (activeModel?.short_desc || 'Model alternatif dipilih manual dari dropdown.');
 
+    const noteEl = document.getElementById('forecastHorizonNote');
+    if (monthly) {
+        const hd = fc.historical_dates || [];
+        const target = monthLabelId((fc.future_dates || [])[0] || '');
+        let note;
+        if (hd.length < 3) {
+            note = `Data bulanan baru ${hd.length} bulan (kurang dari 3), jadi rata-rata bulanan hanya memakai data yang ada. Pilih periode "Semua Bulan (Gabungan)" agar hasil lebih akurat.`;
+        } else {
+            const last3 = hd.slice(-3).map(monthLabelId).join(', ');
+            note = `Moving average memakai 3 bulan terakhir (${last3}) untuk memprediksi ${target}.`;
+        }
+        if (fc.partial_excluded && fc.partial_month) {
+            note += ` ${monthLabelId(fc.partial_month)} belum satu bulan penuh sehingga tidak dipakai sebagai data historis.`;
+        } else if (fc.partial_month) {
+            note += ` Catatan: ${monthLabelId(fc.partial_month)} belum satu bulan penuh namun tetap dihitung karena data bulan lengkap masih sedikit.`;
+        }
+        noteEl.textContent = note;
+    } else {
+        noteEl.textContent = '';
+    }
+    document.getElementById('predIncomeLabel').textContent = `Proyeksi Pemasukan (${monthly ? '1 Bulan' : '7 Hari'})`;
+    document.getElementById('predExpenseLabel').textContent = `Proyeksi Pengeluaran (${monthly ? '1 Bulan' : '7 Hari'})`;
+    document.getElementById('thNextEst').textContent = monthly ? 'Estimasi Bulan +1' : 'Estimasi Hari +1';
+    document.getElementById('thTotalHorizon').textContent = monthly ? 'Total 1 Bulan' : 'Total 7 Hari';
+
     const expPreds = activeModel?.predictions || [];
     const incPreds = activeModel?.income_predictions || [];
     const sumExp = expPreds.reduce((a, b) => a + Number(b || 0), 0);
@@ -1943,7 +2618,7 @@ function renderDecisionSupportPanel(fc, baseCurrency) {
     const histDates = fc.historical_dates || [];
     const histExp = (fc.historical_values || []).map(v => v * rate);
     const futureDates = fc.future_dates || [];
-    const allLabels = [...histDates, ...futureDates];
+    const allLabels = [...histDates, ...futureDates].map(d => monthly ? monthLabelId(d) : d);
 
     const predExpVals = expPreds.map(v => v * rate);
     const predIncVals = incPreds.map(v => v * rate);
@@ -1961,7 +2636,7 @@ function renderDecisionSupportPanel(fc, baseCurrency) {
             labels: allLabels,
             datasets: [
                 {
-                    label: 'Pengeluaran Historis',
+                    label: monthly ? 'Pengeluaran Historis (per Bulan)' : 'Pengeluaran Historis',
                     data: histSeries,
                     borderColor: PALETTE.slate,
                     backgroundColor: PALETTE.slate,
@@ -2024,7 +2699,144 @@ function renderDecisionSupportPanel(fc, baseCurrency) {
         `;
     }).join('');
 
-    renderOptimizationAndAdaptability(fc, baseCurrency);
+    renderForecastMethodGuide(fc, modelsObj, recKey, baseCurrency, monthly);
+    renderOptimizationAndAdaptability(fcFull, baseCurrency);
+}
+
+function renderForecastMethodGuide(fc, modelsObj, recKey, baseCurrency, monthly) {
+    const box = document.getElementById('forecastMethodGuide');
+    if (!box) return;
+
+    const u = monthly ? 'bulan' : 'hari';
+    const hist = (fc.historical_values || []).map(Number);
+    const histDates = fc.historical_dates || [];
+    const n = hist.length;
+    const last3 = hist.slice(-3);
+    const fm = (v) => formatMoney(v, baseCurrency);
+
+    let alpha = Number(fc.alpha_ses);
+    if (!alpha) {
+        const m = String(modelsObj.SES?.label || '').match(/([0-9]*\.?[0-9]+)\)/);
+        alpha = m ? Number(m[1]) : 0.35;
+    }
+
+    const lastLabels = histDates.slice(-3).map(d => monthly ? monthLabelId(d) : d);
+    const tag = (i) => (monthly && lastLabels[i]) ? ` [${lastLabels[i]}]` : '';
+    const smaEx = last3.length === 3
+        ? `(${fm(last3[0])}${tag(0)} + ${fm(last3[1])}${tag(1)} + ${fm(last3[2])}${tag(2)}) / 3 = ${fm((last3[0] + last3[1] + last3[2]) / 3)}`
+        : `Butuh minimal 3 ${u} data; jika kurang, memakai rata-rata data yang ada.`;
+    const wmaEx = last3.length === 3
+        ? `(${fm(last3[0])}${tag(0)} x 1 + ${fm(last3[1])}${tag(1)} x 2 + ${fm(last3[2])}${tag(2)} x 3) / 6 = ${fm((last3[0] + last3[1] * 2 + last3[2] * 3) / 6)}`
+        : `Butuh minimal 3 ${u} data; jika kurang, bobot menyesuaikan jumlah data yang ada.`;
+
+    const rollText = monthly
+        ? 'Karena horizon hanya 1 bulan, hasil ini langsung menjadi prediksi bulan depan (tanpa perhitungan bergulir).'
+        : 'Untuk hari ke-2 dan seterusnya, hasil prediksi sebelumnya dimasukkan sebagai data baru lalu dihitung ulang (rolling 7 hari).';
+    const rollText2 = monthly
+        ? 'Hasilnya langsung menjadi prediksi bulan depan.'
+        : 'Hari ke-2 dan seterusnya dihitung bergulir dengan cara yang sama.';
+    const sourceText = monthly
+        ? 'Data yang dipakai adalah total pengeluaran per bulan.'
+        : 'Data yang dipakai adalah total pengeluaran per hari.';
+
+    const guides = {
+        SMA: {
+            title: monthly ? 'Simple Moving Average (SMA-3 Bulan)' : 'Simple Moving Average (SMA-3)',
+            idea: `Rata-rata biasa dari pengeluaran 3 ${u} terakhir. Semua ${u} dianggap sama penting. ${sourceText}`,
+            steps: [
+                `Ambil pengeluaran 3 ${u} terakhir.`,
+                `Jumlahkan lalu bagi 3. Hasilnya menjadi prediksi ${u} berikutnya.`,
+                rollText
+            ],
+            formula: 'Prediksi = (Y(t-2) + Y(t-1) + Y(t)) / 3',
+            example: smaEx
+        },
+        WMA: {
+            title: monthly ? 'Weighted Moving Average (WMA-3 Bulan)' : 'Weighted Moving Average (WMA-3)',
+            idea: `Mirip SMA, tetapi ${u} yang lebih baru diberi bobot lebih besar sehingga lebih cepat merespons perubahan. ${sourceText}`,
+            steps: [
+                `Ambil pengeluaran 3 ${u} terakhir.`,
+                `Beri bobot 1 untuk ${u} terlama, 2 untuk ${u} tengah, dan 3 untuk ${u} terbaru.`,
+                'Jumlahkan hasil kali nominal x bobot, lalu bagi total bobot (1 + 2 + 3 = 6).',
+                rollText2
+            ],
+            formula: 'Prediksi = (1 x Y(t-2) + 2 x Y(t-1) + 3 x Y(t)) / 6',
+            example: wmaEx
+        },
+        SES: {
+            title: `Adaptive Exponential Smoothing (α=${alpha})`,
+            idea: `Menghaluskan seluruh riwayat pengeluaran. Data terbaru berpengaruh paling besar, data lama pengaruhnya mengecil secara eksponensial. ${sourceText}`,
+            steps: [
+                `Level awal = pengeluaran ${u} pertama.`,
+                `Untuk setiap ${u} berikutnya: Level baru = α x pengeluaran ${u} itu + (1 - α) x Level sebelumnya.`,
+                monthly
+                    ? 'Level terakhir menjadi prediksi bulan depan.'
+                    : 'Level terakhir menjadi prediksi hari berikutnya, lalu dirolling untuk 7 hari.',
+                'Nilai α bersifat adaptif: α = 1 - λ + 0,25 dengan λ (decay) dari Adaptability Engine, dibatasi antara 0,20 sampai 0,65. α besar = cepat mengikuti perubahan, α kecil = lebih halus.'
+            ],
+            formula: 'Level(t) = α x Y(t) + (1 - α) x Level(t-1)',
+            example: `Dengan α = ${alpha}, data terbaru berbobot ${Math.round(alpha * 100)}% dan akumulasi data lama berbobot ${Math.round((1 - alpha) * 100)}% pada setiap langkah.`
+        },
+        LINEAR: {
+            title: 'Linear Trend Regression',
+            idea: `Menarik satu garis lurus (regresi kuadrat terkecil) yang paling pas dengan seluruh riwayat, lalu memperpanjangnya ke depan. ${sourceText}`,
+            steps: [
+                `Beri nomor ${u} x = 0, 1, 2, ... sampai ${u} terakhir, y = pengeluaran per ${u}.`,
+                'Hitung kemiringan b = (n x Σxy - Σx x Σy) / (n x Σx² - (Σx)²).',
+                'Hitung titik potong a = (Σy - b x Σx) / n.',
+                monthly
+                    ? 'Prediksi bulan depan = a + b x n. Hasil negatif dibulatkan ke 0.'
+                    : 'Prediksi hari berikutnya = a + b x n. Hari-hari selanjutnya dirolling. Hasil negatif dibulatkan ke 0.'
+            ],
+            formula: 'Prediksi = a + b x x_berikutnya',
+            example: `Dihitung dari ${n} ${u} data historis. Jika b positif, tren pengeluaran naik; jika negatif, tren turun.`
+        }
+    };
+
+    const cards = Object.keys(modelsObj).map((k) => {
+        const g = guides[k];
+        if (!g) return '';
+        const isActive = (k === selectedForecastModelKey);
+        const isRec = (k === recKey);
+        const badge = isRec
+            ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">★ Direkomendasikan</span>'
+            : '';
+        const activeBadge = isActive
+            ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">Sedang ditampilkan</span>'
+            : '';
+        const steps = g.steps.map(x => `<li>${escapeHtml(x)}</li>`).join('');
+        return `
+            <div class="rounded-xl border ${isActive ? 'border-slate-400 bg-slate-50' : 'border-slate-200 bg-white'} p-4">
+                <div class="flex flex-wrap items-center text-sm font-bold text-slate-900">
+                    ${escapeHtml(g.title)}${badge}${activeBadge}
+                </div>
+                <p class="mt-1.5 text-xs text-slate-600">${escapeHtml(g.idea)}</p>
+                <ol class="mt-2 list-decimal list-inside space-y-1 text-xs text-slate-700">${steps}</ol>
+                <div class="mt-3 px-3 py-2 rounded-lg bg-slate-800 text-slate-100 text-xs font-mono break-words">${escapeHtml(g.formula)}</div>
+                <div class="mt-2 text-xs text-slate-600"><span class="font-semibold text-slate-800">Contoh:</span> ${escapeHtml(g.example)}</div>
+            </div>
+        `;
+    }).join('');
+
+    const evalCard = `
+        <div class="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-4">
+            <div class="text-sm font-bold text-slate-900">Cara Menilai &amp; Memilih Model Terbaik</div>
+            <ul class="mt-2 list-disc list-inside space-y-1 text-xs text-slate-700">
+                <li><span class="font-semibold">Backtesting:</span> ${monthly
+                    ? 'beberapa bulan terakhir (maksimal 3) disembunyikan, lalu tiap model menebak satu bulan ke depan hanya dari data bulan sebelumnya, dan tebakan dibandingkan dengan pengeluaran sebenarnya. Makin banyak bulan data, makin andal penilaiannya.'
+                    : 'beberapa hari terakhir (maksimal 5) disembunyikan, lalu tiap model menebak satu hari ke depan hanya dari data sebelumnya, dan tebakan dibandingkan dengan pengeluaran sebenarnya.'}</li>
+                <li><span class="font-semibold">RMSE</span> = akar dari rata-rata (aktual - prediksi)². Satuannya sama dengan nominal uang, dan selisih besar dihukum lebih berat.</li>
+                <li><span class="font-semibold">MAPE</span> = rata-rata (|aktual - prediksi| / aktual) x 100%. ${monthly ? 'Bulan' : 'Hari'} dengan pengeluaran 0 dilewati dan tiap kesalahan dibatasi maksimal 100%.</li>
+                <li><span class="font-semibold">Skor Kecocokan</span> = 100 - (0,65 x MAPE), dibatasi 10% sampai 99,5%.</li>
+                <li><span class="font-semibold">Direkomendasikan:</span> model dengan RMSE paling kecil.</li>
+                ${monthly
+                    ? '<li><span class="font-semibold">Bulan berjalan</span> yang belum lengkap tidak dipakai sebagai data historis, agar rata-rata bulanan tidak bias turun. Estimasi Bulan +1 adalah total pengeluaran satu bulan penuh berikutnya.</li>'
+                    : '<li><span class="font-semibold">Total 7 Hari</span> = jumlah prediksi hari +1 sampai +7, sedangkan Estimasi Hari +1 adalah prediksi besok saja.</li>'}
+            </ul>
+        </div>
+    `;
+
+    box.innerHTML = cards + evalCard;
 }
 
 function renderOptimizationAndAdaptability(fc, baseCurrency) {
@@ -2283,7 +3095,10 @@ async function fetchHistories() {
         if (res.ok) {
             const list = await res.json();
             INITIAL_HISTORIES = list;
-            document.getElementById('historyCountBadge').textContent = list.length;
+            const countBadge = document.getElementById('historyCountBadge');
+            if (countBadge) countBadge.textContent = list.length;
+            const navBadge = document.getElementById('navHistoryBadge');
+            if (navBadge) navBadge.textContent = list.length;
             renderHistoryList(list);
         }
     } catch (e) {}
@@ -2292,26 +3107,39 @@ async function fetchHistories() {
 function renderHistoryList(list) {
     const container = document.getElementById('historyListContainer');
     if (!list || list.length === 0) {
-        container.innerHTML = '<p class="py-6 text-sm text-slate-400 text-center">Belum ada riwayat file tersimpan.</p>';
+        container.innerHTML = '<p class="py-8 text-sm text-slate-400 text-center">Belum ada riwayat file tersimpan. Unggah Excel/CSV pada Langkah 1 untuk mulai menyimpan.</p>';
         return;
     }
     container.innerHTML = list.map(item => {
-        const months = (item.available_months || []).map(m => m.label).join(', ');
+        const months = (item.available_months || []).map(m => `${m.label} (${m.count})`).join(', ');
+        const validCount = (item.cleaning_stats && item.cleaning_stats.valid_count) || 0;
+        const isCurrentActive = activeAnalysis && Number(activeAnalysis.id) === Number(item.id);
         return `
-            <div class="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                    <div class="font-semibold text-slate-900 text-sm">${escapeHtml(item.title)}</div>
-                    <div class="text-xs text-slate-500 mt-0.5">
-                        File: ${escapeHtml(item.original_filename)} ${months ? '• Periode: ' + escapeHtml(months) : ''}
+            <div class="py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 ${isCurrentActive ? 'bg-slate-50/80 -mx-3 px-3 rounded-xl' : ''}">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-slate-900 text-sm">${escapeHtml(item.title)}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                            ${validCount} transaksi • ${escapeHtml(item.base_currency || 'IDR')}
+                        </span>
+                        ${isCurrentActive ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold">Sedang Dibuka</span>' : ''}
+                    </div>
+                    <div class="text-xs text-slate-500">
+                        File asal: <span class="font-medium text-slate-700">${escapeHtml(item.original_filename)}</span>
+                        ${months ? ' • Periode: ' + escapeHtml(months) : ''}
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" onclick="DatasetAppendManager.openModal(${item.id})"
+                            class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition shadow-2xs">
+                        + Tambah Data
+                    </button>
                     <button type="button" onclick="reopenHistory(${item.id})"
-                            class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+                            class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
                         Buka Laporan
                     </button>
                     <button type="button" onclick="deleteHistory(${item.id})"
-                            class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 text-xs font-medium hover:bg-rose-50">
+                            class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 text-xs font-medium hover:bg-rose-50 transition">
                         Hapus
                     </button>
                 </div>
@@ -2320,12 +3148,15 @@ function renderHistoryList(list) {
     }).join('');
 }
 
-async function reopenHistory(id) {
+async function reopenHistory(id, targetTab = 'report') {
     try {
         const res = await fetch(`/app-api/datasets/${id}`, { headers: { 'Accept': 'application/json' } });
         if (res.ok) {
             const data = await res.json();
             activateAnalysisResult(data);
+            if (targetTab && targetTab !== 'report') {
+                switchReportTab(targetTab);
+            }
         }
     } catch (e) {
         showAlert('Gagal membuka riwayat.');

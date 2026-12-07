@@ -159,6 +159,16 @@ class ExcelToCsvConverter
                 continue;
             }
 
+            // Lewati judul/blok info di atas tabel (mis. "Sistem Pembayaran", "Deal", dst.) bila header sebenarnya
+            // baru muncul beberapa baris ke bawah.
+            $headerRowIdx = self::detectHeaderRowIndex($rawTable);
+            if ($headerRowIdx > 0) {
+                $rawTable = array_slice($rawTable, $headerRowIdx);
+            }
+            if (count($rawTable) < 2) {
+                continue;
+            }
+
             $sheetHeaders = array_map(fn($h) => trim((string) $h), array_shift($rawTable));
             if (empty($masterHeaders)) {
                 $masterHeaders = $sheetHeaders;
@@ -186,6 +196,36 @@ class ExcelToCsvConverter
             'rows' => $allRows,
             'sheets' => $sheetNames ?: ['Sheet1'],
         ];
+    }
+
+    /**
+     * Cari baris header tabel transaksi: baris (dalam 30 baris pertama) yang memuat kolom tanggal
+     * sekaligus kolom nominal / debet / kredit. Jika tidak ada, pakai baris pertama seperti sebelumnya.
+     */
+    private static function detectHeaderRowIndex(array $table): int
+    {
+        $limit = min(count($table), 30);
+        for ($i = 0; $i < $limit; $i++) {
+            $hasDate = false;
+            $hasAmount = false;
+            foreach ($table[$i] as $cell) {
+                $v = strtolower(trim((string) $cell));
+                if ($v === '') {
+                    continue;
+                }
+                if (in_array($v, ['date', 'tanggal', 'tgl', 'waktu', 'tanggal transaksi'], true)) {
+                    $hasDate = true;
+                }
+                if (preg_match('/^(nominal|jumlah|amount|debet|debit|kredit|credit|uang masuk|uang keluar|pemasukan|pengeluaran)\b/', $v)) {
+                    $hasAmount = true;
+                }
+            }
+            if ($hasDate && $hasAmount) {
+                return $i;
+            }
+        }
+
+        return 0;
     }
 
     private static function resolveWorkbookSheets(ZipArchive $zip): array

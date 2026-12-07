@@ -13,6 +13,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/datasets/preview', [DatasetController::class, 'previewUpload']);
     Route::post('/datasets/analyze', [DatasetController::class, 'analyzeAndSave']);
+    Route::post('/datasets/{id}/append', [DatasetController::class, 'appendTransactions']);
     Route::post('/datasets/simulate', [DatasetController::class, 'simulateDecisionSupport']);
     Route::get('/datasets', [DatasetController::class, 'listHistory']);
     Route::get('/datasets/{id}', [DatasetController::class, 'show']);
